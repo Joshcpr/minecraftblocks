@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Minecraft-Style Block Game</title>
+<style>
+body { font-family: Arial; text-align: center; background: #87ceeb; }
+h1 { margin-top: 20px; }
+canvas { display: block; margin: 20px auto; border: 2px solid #333; background: #a3d2ca; }
+button { padding: 10px 20px; margin: 10px; cursor: pointer; font-size: 16px; }
+#instructions { font-size: 16px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🟩 Minecraft-Style Block Game</h1>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+<div id="instructions">Left click to place, right click to remove blocks</div>
+<button onclick="resetGame()">Reset World</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const rows = 20;
+const cols = 20;
+const cellSize = 20;
+let world = [];
+
+// initialize world
+function resetGame(){
+    world = Array.from({length:rows}, ()=>Array(cols).fill(0));
+    drawWorld();
+}
+
+function drawWorld(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let r=0;r<rows;r++){
+        for(let c=0;c<cols;c++){
+            if(world[r][c]===1){
+                ctx.fillStyle="brown";
+                ctx.fillRect(c*cellSize,r*cellSize,cellSize,cellSize);
+            }
+            ctx.strokeStyle="black";
+            ctx.strokeRect(c*cellSize,r*cellSize,cellSize,cellSize);
+        }
+    }
+}
+
+canvas.addEventListener("mousedown", e=>{
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const c = Math.floor(x/cellSize);
+    const r = Math.floor(y/cellSize);
+    if(e.button===0) world[r][c]=1; // left click to place
+    if(e.button===2) world[r][c]=0; // right click to remove
+    drawWorld();
+});
+
+canvas.addEventListener("contextmenu", e=>e.preventDefault()); // prevent menu
+
+resetGame();
+</script>
+
+</body>
+</html>
